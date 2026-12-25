@@ -40,10 +40,11 @@
     <script>
 
         // Automatically identify the Cloud Shell API address.
+        
         const API_URL =
-            window.location.protocol + "//" +
-            window.location.hostname.replace(/^8081-/, "8080-");
-
+           window.location.protocol + "//" +
+           window.location.host.replace(/^\d+-/, "8080-");
+        
         // Shared API request function
         async function callAPI(endpoint, payload) {
 
