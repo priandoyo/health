@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Personal Health Assistant</title>
+</head>
+
+<body>
+
+    <h1>Personal Health Assistant</h1>
+    <p>Frontend Version 1 - REST API Client</p>
+
+    <hr>
+
+    <h2>Greeting</h2>
+    <input id="name" placeholder="Your name">
+    <button onclick="greeting()">Submit</button>
+    <p id="greetingResult"></p>
+
+    <hr>
+
+    <h2>Age Calculator</h2>
+    <input id="year" type="number" placeholder="Birth year">
+    <button onclick="calculateAge()">Calculate</button>
+    <p id="ageResult"></p>
+
+    <hr>
+
+    <h2>Ideal Weight Calculator</h2>
+    <input id="height" type="number" placeholder="Height in cm">
+    <button onclick="calculateWeight()">Calculate</button>
+    <p id="weightResult"></p>
+
+    <script>
+
+        const API_URL = "http://127.0.0.1:8080";
+
+        async function greeting() {
+            const response = await fetch(API_URL + "/api/greeting", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    name: document.getElementById("name").value
+                })
+            });
+
+            const data = await response.json();
+            document.getElementById("greetingResult").textContent =
+                data.greeting || data.error;
+        }
+
+        async function calculateAge() {
+            const response = await fetch(API_URL + "/api/age", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    year: document.getElementById("year").value
+                })
+            });
+
+            const data = await response.json();
+            document.getElementById("ageResult").textContent =
+                data.message || data.error;
+        }
+
+        async function calculateWeight() {
+            const response = await fetch(API_URL + "/api/ideal-weight", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    height: document.getElementById("height").value
+                })
+            });
+
+            const data = await response.json();
+            document.getElementById("weightResult").textContent =
+                data.ideal_weight_kg !== undefined
+                    ? "Reference weight: " + data.ideal_weight_kg + " kg"
+                    : data.error;
+        }
+
+    </script>
+
+</body>
+</html>
