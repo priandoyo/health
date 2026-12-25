@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Personal Health Assistant</title>
 </head>
@@ -12,73 +13,116 @@
     <hr>
 
     <h2>Greeting</h2>
+
     <input id="name" placeholder="Your name">
     <button onclick="greeting()">Submit</button>
+
     <p id="greetingResult"></p>
 
     <hr>
 
     <h2>Age Calculator</h2>
+
     <input id="year" type="number" placeholder="Birth year">
     <button onclick="calculateAge()">Calculate</button>
+
     <p id="ageResult"></p>
 
     <hr>
 
     <h2>Ideal Weight Calculator</h2>
+
     <input id="height" type="number" placeholder="Height in cm">
     <button onclick="calculateWeight()">Calculate</button>
+
     <p id="weightResult"></p>
 
     <script>
 
-        const API_URL = "http://127.0.0.1:8080";
+        // Automatically identify the Cloud Shell API address.
+        const API_URL =
+            window.location.protocol + "//" +
+            window.location.hostname.replace(/^8081-/, "8080-");
 
+        // Shared API request function
+        async function callAPI(endpoint, payload) {
+
+            const response = await fetch(API_URL + endpoint, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "API request failed.");
+            }
+
+            return data;
+        }
+
+
+        // API 1: Greeting
         async function greeting() {
-            const response = await fetch(API_URL + "/api/greeting", {
-                method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({
+
+            const result = document.getElementById("greetingResult");
+
+            try {
+                const data = await callAPI("/api/greeting", {
                     name: document.getElementById("name").value
-                })
-            });
+                });
 
-            const data = await response.json();
-            document.getElementById("greetingResult").textContent =
-                data.greeting || data.error;
+                result.textContent =
+                    data.greeting + " | " + data.current_time;
+
+            } catch (error) {
+                result.textContent = error.message;
+            }
         }
 
+
+        // API 2: Age Calculator
         async function calculateAge() {
-            const response = await fetch(API_URL + "/api/age", {
-                method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({
-                    year: document.getElementById("year").value
-                })
-            });
 
-            const data = await response.json();
-            document.getElementById("ageResult").textContent =
-                data.message || data.error;
+            const result = document.getElementById("ageResult");
+
+            try {
+                const data = await callAPI("/api/age", {
+                    year: document.getElementById("year").value
+                });
+
+                result.textContent = data.message;
+
+            } catch (error) {
+                result.textContent = error.message;
+            }
         }
 
-        async function calculateWeight() {
-            const response = await fetch(API_URL + "/api/ideal-weight", {
-                method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({
-                    height: document.getElementById("height").value
-                })
-            });
 
-            const data = await response.json();
-            document.getElementById("weightResult").textContent =
-                data.ideal_weight_kg !== undefined
-                    ? "Reference weight: " + data.ideal_weight_kg + " kg"
-                    : data.error;
+        // API 3: Ideal Weight Calculator
+        async function calculateWeight() {
+
+            const result = document.getElementById("weightResult");
+
+            try {
+                const data = await callAPI("/api/ideal-weight", {
+                    height: document.getElementById("height").value
+                });
+
+                result.textContent =
+                    "Reference weight: " +
+                    data.ideal_weight_kg + " kg";
+
+            } catch (error) {
+                result.textContent = error.message;
+            }
         }
 
     </script>
 
 </body>
+
 </html>
