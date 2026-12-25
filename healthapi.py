@@ -2,8 +2,13 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from flask import Flask, jsonify, request
+from flask_cors import CORS
 
 app = Flask(__name__)
+
+# Allow frontend applications to access this API.
+# For this learning exercise, allow requests from any origin.
+CORS(app)
 
 
 # Shared utility: Get current Jakarta time
