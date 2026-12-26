@@ -1,7 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>Personal Health Assistant</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Health Assistant - 26 Dec 2026</title>
 </head>
 
 <body>
@@ -52,9 +55,14 @@
             try {
                 response = await fetch(API_URL + endpoint, {
                     method: "POST",
+
+                    // Include Google Cloud Shell authentication cookies.
+                    credentials: "include",
+
                     headers: {
                         "Content-Type": "application/json"
                     },
+
                     body: JSON.stringify(payload)
                 });
 
