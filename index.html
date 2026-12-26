@@ -1,6 +1,6 @@
+```html
 <!DOCTYPE html>
 <html>
-
 <head>
     <title>Personal Health Assistant</title>
 </head>
@@ -8,58 +8,69 @@
 <body>
 
     <h1>Personal Health Assistant</h1>
-    <p>Frontend Version 1 - REST API Client</p>
+    <p>Frontend Version 2 - REST API Client</p>
 
     <hr>
 
     <h2>Greeting</h2>
-
     <input id="name" placeholder="Your name">
     <button onclick="greeting()">Submit</button>
-
     <p id="greetingResult"></p>
 
     <hr>
 
     <h2>Age Calculator</h2>
-
     <input id="year" type="number" placeholder="Birth year">
     <button onclick="calculateAge()">Calculate</button>
-
     <p id="ageResult"></p>
 
     <hr>
 
     <h2>Ideal Weight Calculator</h2>
-
     <input id="height" type="number" placeholder="Height in cm">
     <button onclick="calculateWeight()">Calculate</button>
-
     <p id="weightResult"></p>
 
     <script>
 
         // Automatically identify the Cloud Shell API address.
-        
+
+        const API_HOST = window.location.host.replace(
+            /^8081-/,
+            "8080-"
+        );
+
         const API_URL =
-           window.location.protocol + "//" +
-           window.location.host.replace(/^\d+-/, "8080-");
-        
+            window.location.protocol + "//" + API_HOST;
+
+
         // Shared API request function
+
         async function callAPI(endpoint, payload) {
 
-            const response = await fetch(API_URL + endpoint, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(payload)
-            });
+            let response;
+
+            try {
+                response = await fetch(API_URL + endpoint, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+            } catch (error) {
+                throw new Error(
+                    "Cannot connect to API. Check whether port 8080 is running."
+                );
+            }
 
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || "API request failed.");
+                throw new Error(
+                    data.error || "API request failed."
+                );
             }
 
             return data;
@@ -67,6 +78,7 @@
 
 
         // API 1: Greeting
+
         async function greeting() {
 
             const result = document.getElementById("greetingResult");
@@ -86,6 +98,7 @@
 
 
         // API 2: Age Calculator
+
         async function calculateAge() {
 
             const result = document.getElementById("ageResult");
@@ -104,6 +117,7 @@
 
 
         // API 3: Ideal Weight Calculator
+
         async function calculateWeight() {
 
             const result = document.getElementById("weightResult");
@@ -125,5 +139,5 @@
     </script>
 
 </body>
-
 </html>
+```
